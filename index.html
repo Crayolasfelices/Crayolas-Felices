@@ -85,12 +85,6 @@
       color: var(--gris);
     }
 
-    .acciones-header {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-
     button {
       cursor: pointer;
       border: none;
@@ -103,15 +97,11 @@
       transform: scale(0.97);
     }
 
-    .btn-admin {
+    .btn-cerrar {
       background: #F3F4F6;
       color: var(--texto);
-      padding: 10px 14px;
+      padding: 8px 12px;
       font-size: 0.9rem;
-    }
-
-    .btn-admin:hover {
-      background: #E5E7EB;
     }
 
     .btn-carrito-top {
@@ -276,7 +266,7 @@
       font-size: 0.9rem;
     }
 
-    /* Modales */
+    /* Modal Carrito */
     .modal {
       display: none;
       position: fixed;
@@ -314,7 +304,7 @@
       margin-bottom: 16px;
     }
 
-    input, select, textarea {
+    input {
       width: 100%;
       padding: 10px 12px;
       border: 2px solid var(--borde);
@@ -322,29 +312,13 @@
       font-size: 0.92rem;
     }
 
-    .item-carrito, .item-admin {
+    .item-carrito {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 10px 0;
       border-bottom: 1px solid #F3F4F6;
       gap: 8px;
-    }
-
-    .btn-eliminar {
-      background: #FEE2E2;
-      color: #B91C1C;
-      padding: 6px 10px;
-      font-size: 0.8rem;
-    }
-
-    .nota-ayuda {
-      font-size: 0.8rem;
-      color: var(--gris);
-      background: #F9FAFB;
-      padding: 10px 12px;
-      border-radius: 10px;
-      margin-bottom: 12px;
     }
   </style>
 </head>
@@ -359,12 +333,9 @@
         <div class="logo-badge">Crayolas Felices</div>
         <p>100% original Crayola • Pedidos por WhatsApp</p>
       </div>
-      <div class="acciones-header">
-        <button class="btn-admin" onclick="abrirModal('modalAdmin')">⚙️ Administrar</button>
-        <button class="btn-carrito-top" onclick="abrirModal('modalCarrito')">
-          🛒 Carrito (<span id="contadorTop">0</span>)
-        </button>
-      </div>
+      <button class="btn-carrito-top" onclick="abrirCarrito()">
+        🛒 Carrito (<span id="contadorTop">0</span>)
+      </button>
     </div>
   </header>
 
@@ -388,7 +359,7 @@
       <strong id="resumenCarrito">0 productos</strong>
       <div style="font-size: 0.85rem; color: #D1D5DB;">Total: $<span id="totalBarra">0</span> MXN</div>
     </div>
-    <button class="btn-wa" onclick="abrirModal('modalCarrito')">Ver pedido / WhatsApp</button>
+    <button class="btn-wa" onclick="abrirCarrito()">Ver pedido / WhatsApp</button>
   </div>
 
   <!-- Modal Carrito y Pedido WhatsApp -->
@@ -396,7 +367,7 @@
     <div class="modal-caja">
       <div class="modal-top">
         <h3>Tu pedido — Crayolas Felices</h3>
-        <button class="btn-admin" onclick="cerrarModal('modalCarrito')">✕</button>
+        <button class="btn-cerrar" onclick="cerrarCarrito()">✕</button>
       </div>
       <div id="listaCarrito"></div>
       <div style="margin-top: 14px; font-weight: 800; font-size: 1.05rem;">
@@ -412,40 +383,11 @@
     </div>
   </div>
 
-  <!-- Modal Administrar Productos -->
-  <div class="modal" id="modalAdmin">
-    <div class="modal-caja">
-      <div class="modal-top">
-        <h3>Administrar productos</h3>
-        <button class="btn-admin" onclick="cerrarModal('modalAdmin')">✕</button>
-      </div>
-      <p class="nota-ayuda">
-        Agrega o borra productos aquí. Los cambios se guardan en este navegador; si quieres que todos los vean desde su celular, copia el texto de abajo o edita la lista en tu archivo <code>index.html</code>.
-      </p>
-      <form class="form-grid" onsubmit="agregarProducto(event)">
-        <input type="text" id="prodNombre" placeholder="Nombre del producto (ej. Plumones SuperTips x20)" required />
-        <input type="number" id="prodPrecio" placeholder="Precio en MXN (ej. 120)" min="1" step="0.5" required />
-        <select id="prodCategoria" required>
-          <option value="Colores">Colores</option>
-          <option value="Crayolas">Crayolas</option>
-          <option value="Plumones">Plumones</option>
-          <option value="Peluches">Peluches</option>
-          <option value="Juguetes">Juguetes</option>
-        </select>
-        <input type="url" id="prodImagen" placeholder="Enlace de imagen (opcional)" />
-        <input type="text" id="prodDesc" placeholder="Descripción corta (opcional)" />
-        <button type="submit" class="btn-agregar" style="padding: 11px;">+ Agregar producto</button>
-      </form>
-      <h4 style="margin-bottom: 8px;">Productos actuales</h4>
-      <div id="listaAdmin"></div>
-    </div>
-  </div>
-
   <script>
     const TELEFONO_WHATSAPP = "525584955930";
     const CATEGORIAS = ["Todos", "Colores", "Crayolas", "Plumones", "Peluches", "Juguetes"];
 
-    const PRODUCTOS_INICIALES = [
+    const PRODUCTOS = [
       {
         id: 1,
         nombre: "Crayolas Clásicas Crayola",
@@ -488,12 +430,10 @@
       }
     ];
 
-    let productos = JSON.parse(localStorage.getItem("cf_productos")) || PRODUCTOS_INICIALES;
     let carrito = JSON.parse(localStorage.getItem("cf_carrito")) || [];
     let categoriaActiva = "Todos";
 
-    function guardarEstado() {
-      localStorage.setItem("cf_productos", JSON.stringify(productos));
+    function guardarCarrito() {
       localStorage.setItem("cf_carrito", JSON.stringify(carrito));
     }
 
@@ -517,7 +457,7 @@
       const texto = document.getElementById("buscador").value.toLowerCase().trim();
       const grid = document.getElementById("gridProductos");
 
-      const filtrados = productos.filter(p => {
+      const filtrados = PRODUCTOS.filter(p => {
         const coincideCat = categoriaActiva === "Todos" || p.categoria === categoriaActiva;
         const coincideTexto =
           p.nombre.toLowerCase().includes(texto) ||
@@ -553,7 +493,7 @@
     }
 
     function agregarAlCarrito(id) {
-      const prod = productos.find(p => p.id === id);
+      const prod = PRODUCTOS.find(p => p.id === id);
       if (!prod) return;
       const existente = carrito.find(item => item.id === id);
       if (existente) {
@@ -561,7 +501,7 @@
       } else {
         carrito.push({ ...prod, cantidad: 1 });
       }
-      guardarEstado();
+      guardarCarrito();
       actualizarCarritoUI();
     }
 
@@ -572,7 +512,7 @@
       if (item.cantidad <= 0) {
         carrito = carrito.filter(i => i.id !== id);
       }
-      guardarEstado();
+      guardarCarrito();
       actualizarCarritoUI();
     }
 
@@ -601,9 +541,9 @@
             </div>
           </div>
           <div style="display: flex; align-items: center; gap: 6px;">
-            <button class="btn-admin" onclick="cambiarCantidad(${item.id}, -1)">-</button>
+            <button class="btn-cerrar" onclick="cambiarCantidad(${item.id}, -1)">-</button>
             <span>${item.cantidad}</span>
-            <button class="btn-admin" onclick="cambiarCantidad(${item.id}, 1)">+</button>
+            <button class="btn-cerrar" onclick="cambiarCantidad(${item.id}, 1)">+</button>
           </div>
         </div>
       `).join("");
@@ -630,63 +570,13 @@
       window.open(url, "_blank");
     }
 
-    function agregarProducto(e) {
-      e.preventDefault();
-      const nombre = document.getElementById("prodNombre").value.trim();
-      const precio = parseFloat(document.getElementById("prodPrecio").value);
-      const categoria = document.getElementById("prodCategoria").value;
-      const img = document.getElementById("prodImagen").value.trim();
-      const desc = document.getElementById("prodDesc").value.trim();
-
-      if (!nombre || isNaN(precio)) return;
-
-      productos.push({
-        id: Date.now(),
-        nombre,
-        precio,
-        categoria,
-        img,
-        desc
-      });
-
-      guardarEstado();
-      e.target.reset();
-      renderProductos();
-      renderAdmin();
-    }
-
-    function eliminarProducto(id) {
-      productos = productos.filter(p => p.id !== id);
-      carrito = carrito.filter(i => i.id !== id);
-      guardarEstado();
-      renderProductos();
-      renderAdmin();
+    function abrirCarrito() {
       actualizarCarritoUI();
+      document.getElementById("modalCarrito").classList.add("abierto");
     }
 
-    function renderAdmin() {
-      const lista = document.getElementById("listaAdmin");
-      lista.innerHTML = productos.map(p => `
-        <div class="item-admin">
-          <div>
-            <strong>${p.nombre}</strong>
-            <div style="font-size: 0.8rem; color: var(--gris);">
-              ${p.categoria} — $${Number(p.precio).toFixed(2)}
-            </div>
-          </div>
-          <button class="btn-eliminar" onclick="eliminarProducto(${p.id})">Eliminar</button>
-        </div>
-      `).join("");
-    }
-
-    function abrirModal(id) {
-      if (id === "modalAdmin") renderAdmin();
-      if (id === "modalCarrito") actualizarCarritoUI();
-      document.getElementById(id).classList.add("abierto");
-    }
-
-    function cerrarModal(id) {
-      document.getElementById(id).classList.remove("abierto");
+    function cerrarCarrito() {
+      document.getElementById("modalCarrito").classList.remove("abierto");
     }
 
     renderCategorias();
